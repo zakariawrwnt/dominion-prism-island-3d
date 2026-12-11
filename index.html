@@ -1,0 +1,400 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DOMINION · Prism Island — 3D</title>
+<meta name="description" content="Rak display island DOMINION Prism — model 3D interaktif, spesifikasi, dan foto render.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600&family=Inter:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root { --gold:#C9A227; --gold-lt:#E6C878; --ink:#0E0E0E; --line:rgba(201,162,39,.35); }
+  * { box-sizing:border-box; }
+  html,body { margin:0; height:100%; background:#0b0a09; color:#eee; font-family:Inter,system-ui,sans-serif; overflow:hidden; }
+  #c { position:fixed; inset:0; width:100%; height:100%; display:block; }
+  .panel { position:fixed; top:16px; left:16px; width:300px; max-height:calc(100% - 32px); overflow:auto;
+    background:rgba(12,11,10,.78); backdrop-filter:blur(10px); border:1px solid var(--line); border-radius:14px; padding:16px 16px 12px; }
+  h1 { font-family:Cinzel,serif; font-weight:600; letter-spacing:.28em; color:var(--gold-lt); font-size:18px; margin:0 0 2px; }
+  .sub { font-size:12px; color:#bba; letter-spacing:.04em; margin-bottom:12px; }
+  .lbl { font-size:10.5px; letter-spacing:.16em; text-transform:uppercase; color:var(--gold); margin:14px 0 6px; }
+  .grid { display:grid; grid-template-columns:repeat(3,1fr); gap:6px; }
+  button, .file { font:500 12px Inter,sans-serif; color:#eee; background:#17150f; border:1px solid var(--line); border-radius:8px;
+    padding:8px 6px; cursor:pointer; text-align:center; transition:all .15s; }
+  button:hover, .file:hover { border-color:var(--gold); color:var(--gold-lt); }
+  button.on { background:linear-gradient(180deg,#3a2f10,#22190a); border-color:var(--gold); color:var(--gold-lt); }
+  .row { display:flex; gap:6px; } .row > * { flex:1; }
+  .file input { display:none; }
+  table { width:100%; border-collapse:collapse; font-size:12px; }
+  td { padding:4px 0; border-bottom:1px solid rgba(255,255,255,.06); }
+  td:last-child { text-align:right; color:#ddd; }
+  .sw { display:inline-block; width:10px; height:10px; border-radius:2px; margin-right:6px; vertical-align:-1px; }
+  .note { font-size:11px; color:#998; line-height:1.45; margin-top:10px; }
+  #load { position:fixed; inset:0; display:grid; place-items:center; font-family:Cinzel,serif; letter-spacing:.3em; color:var(--gold); background:#0b0a09; transition:opacity .6s; }
+  #modal { position:fixed; inset:0; background:rgba(0,0,0,.85); display:none; place-items:center; z-index:9; }
+  #modal .box { max-width:92vw; max-height:92vh; text-align:center; }
+  #modal img { max-width:90vw; max-height:78vh; border:1px solid var(--line); border-radius:6px; }
+  #modal .row { justify-content:center; margin-top:10px; }
+  #modal .row button { flex:0 0 auto; padding:9px 18px; }
+  #msg { font-size:12px; color:#cca; margin-top:6px; min-height:16px; }
+  .hint { position:fixed; right:16px; bottom:14px; font-size:11px; color:#887; letter-spacing:.04em; }
+  .panel { width:330px; }
+  .grid.v4 { grid-template-columns:repeat(3,1fr); }
+  #views button { font-size:11.5px; padding:8px 4px; }
+  .detail { background:rgba(201,162,39,.07); border:1px solid var(--line); border-radius:10px; padding:10px 11px; }
+  .detail h3 { margin:0 0 4px; font:600 12.5px Inter,sans-serif; color:var(--gold-lt); letter-spacing:.02em; }
+  .detail p { margin:0; font-size:11.8px; line-height:1.5; color:#ddd; }
+  .detail ul { margin:6px 0 0; padding-left:16px; font-size:11.5px; line-height:1.5; color:#cfc8b6; }
+  #photo { position:fixed; inset:0; display:none; background:#0b0a09; padding:16px 16px 16px 362px; z-index:1; }
+  .panel { z-index:3; }
+  #photo img { width:100%; height:100%; object-fit:contain; }
+  body.foto #photo { display:block; }
+  body.foto .hint { display:none; }
+  .mode { display:grid; grid-template-columns:1fr 1fr; gap:6px; margin-bottom:4px; }
+  @media (max-width:700px){ .panel{ width:auto; right:12px; left:12px; top:auto; bottom:12px; max-height:52%; } .hint{display:none;}
+    #photo { padding:8px 8px 54vh; } }
+</style>
+<script type="importmap">
+{ "imports": {
+  "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+} }
+</script>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div id="load">MEMUAT MODEL 3D…</div>
+
+<div class="panel">
+  <h1>DOMINION</h1>
+  <div class="sub">Prism Island · rak display 2 sisi, ujung trapesium · flooring marmer</div>
+
+  <div class="mode">
+    <button id="m3d" class="on">3D interaktif</button>
+    <button id="mfoto">Foto render</button>
+  </div>
+
+  <div class="lbl">Sudut pandang</div>
+  <div class="grid v4" id="views">
+    <button data-v="hero" class="on">3/4 Depan</button>
+    <button data-v="front">Depan</button>
+    <button data-v="back">Belakang</button>
+    <button data-v="side_r">Samping kanan</button>
+    <button data-v="side_l">Samping kiri</button>
+    <button data-v="hero_back">3/4 Belakang</button>
+    <button data-v="end">Ujung samping</button>
+    <button data-v="tester">Tester</button>
+    <button data-v="info">Kartu info</button>
+    <button data-v="logo">Header &amp; logo</button>
+    <button data-v="floor">Flooring marmer</button>
+    <button data-v="panel">Panel poster header</button>
+    <button data-v="p_orion">Poster Orion</button>
+    <button data-v="p_venus">Poster Venus</button>
+    <button data-v="p_obscura">Poster Obscura</button>
+    <button data-v="p_capella">Poster Capella</button>
+  </div>
+
+  <div class="lbl">Detail sudut ini</div>
+  <div class="detail" id="detail"><h3></h3><p></p><ul></ul></div>
+
+  <div class="lbl">Spesifikasi</div>
+  <table>
+    <tr><td>Flooring</td><td>175 × 120 × 5 cm</td></tr>
+    <tr><td>Finishing flooring</td><td>marmer hitam urat emas</td></tr>
+    <tr><td>Dinding hitam</td><td>marmer hitam urat emas, berfluting</td></tr>
+    <tr><td>Tinggi total</td><td>129,8 cm termasuk flooring (maks 130)</td></tr>
+    <tr><td>Rak</td><td>154 × 53 cm, 124,8 cm di atas flooring</td></tr>
+    <tr><td>Badan rak</td><td>80 × 30 cm, rak 72 cm</td></tr>
+    <tr><td>Box</td><td>9 × 12,2 × 5,4 cm</td></tr>
+    <tr><td>Rak utama</td><td>4 × 18 cm, 8 × 2 dalam, 2 sisi</td></tr>
+    <tr><td>Isi tiap baris</td><td>2 Orion · 2 Venus · 2 Capella · 2 Obscura</td></tr>
+    <tr><td>Storage</td><td>13 cm (box disimpan tidur), 2 pintu depan &amp; belakang</td></tr>
+    <tr><td>Atas rak (tray tester)</td><td>90 cm dari lantai</td></tr>
+    <tr><td>Ujung prisma</td><td>4 muka miring × (poster + 2 rak × 4 box)</td></tr>
+    <tr><td>Panel poster header</td><td>53,6 × 24,8 cm (lengkung), depan &amp; belakang, bisa diganti</td></tr>
+    <tr><td>Podium tester</td><td>akrilik 5,6 × 5,6 × 5 cm</td></tr>
+    <tr><td>Logo puncak</td><td>icon DD + DOMINION, 23,4 × 12 cm, dua muka</td></tr>
+    <tr><td>Total</td><td>160 box + 8 tester</td></tr>
+  </table>
+
+  <div class="lbl">Tampilan</div>
+  <div class="grid">
+    <button id="spin">Putar</button>
+    <button id="glow" class="on">LED glow</button>
+    <button id="human">Figur 170</button>
+  </div>
+
+  <div class="lbl">Ganti poster &amp; panel branding (gambar)</div>
+  <div class="grid" style="grid-template-columns:repeat(2,1fr)">
+    <label class="file">Orion · depan kiri<input type="file" accept="image/*" data-p="orion"></label>
+    <label class="file">Venus · depan kanan<input type="file" accept="image/*" data-p="venus"></label>
+    <label class="file">Capella · blkg kiri<input type="file" accept="image/*" data-p="capella"></label>
+    <label class="file">Obscura · blkg kanan<input type="file" accept="image/*" data-p="obscura"></label>
+    <label class="file">Panel header · depan<input type="file" accept="image/*" data-p="header_depan"></label>
+    <label class="file">Panel header · belakang<input type="file" accept="image/*" data-p="header_belakang"></label>
+  </div>
+  <div class="note" style="margin-top:6px">Poster samping 30 × 41,8 cm. Panel header 53,6 × 24,8 cm (rasio 2,16 : 1), atas melengkung — zona aman di atas botol (18,5–23 cm dari bawah panel).</div>
+
+  <div class="lbl">Render</div>
+  <div class="row"><button id="hd">Render HD (PNG)</button></div>
+  <div class="note">Bentuk sama dengan versi awal, ukuran mengikuti spesifikasi. Mode 3D: seret untuk memutar, scroll untuk zoom, klik kanan + seret untuk geser. Mode Foto render: gambar kualitas tinggi tiap sudut.</div>
+</div>
+<div id="photo"><img id="photoImg" alt="Foto render"></div>
+<div class="hint">drag · scroll · right-drag</div>
+
+<div id="modal"><div class="box">
+  <img id="shot" alt="Render HD">
+  <div class="row"><button id="save">Simpan PNG</button><button id="close">Tutup</button></div>
+  <div id="msg"></div>
+</div></div>
+
+<script src="model.js"></script>
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
+import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
+import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
+import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
+import { Reflector } from 'three/addons/objects/Reflector.js';
+
+const canvas = document.getElementById('c');
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, preserveDrawingBuffer: true });
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.setSize(innerWidth, innerHeight);
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+renderer.toneMapping = THREE.AgXToneMapping;
+renderer.toneMappingExposure = 1.15;
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x0b0a09);
+scene.fog = new THREE.Fog(0x0b0a09, 9, 18);
+const pmrem = new THREE.PMREMGenerator(renderer);
+scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+scene.environmentIntensity = 0.55;
+
+const camera = new THREE.PerspectiveCamera(32, innerWidth / innerHeight, 0.05, 60);
+const controls = new OrbitControls(camera, canvas);
+controls.enableDamping = true; controls.dampingFactor = 0.07;
+controls.minDistance = 0.25; controls.maxDistance = 9; controls.maxPolarAngle = Math.PI * 0.495;
+
+// lights — warm key, cool-neutral fill, rim
+const key = new THREE.DirectionalLight(0xfff0dc, 2.4);
+key.position.set(2.4, 3.2, 3.0); key.castShadow = true;
+key.shadow.mapSize.set(2048, 2048); key.shadow.bias = -0.0004; key.shadow.normalBias = 0.02;
+Object.assign(key.shadow.camera, { left: -1.6, right: 1.6, top: 2.6, bottom: -0.3, near: 0.5, far: 10 });
+scene.add(key);
+const fill = new THREE.DirectionalLight(0xdfe6ff, 0.55); fill.position.set(-3, 1.8, 2); scene.add(fill);
+const rim = new THREE.SpotLight(0xffd9a0, 22, 9, 0.6, 0.6); rim.position.set(-1.2, 2.9, -3.2); rim.target.position.set(0, 1.1, 0);
+scene.add(rim, rim.target);
+const top = new THREE.SpotLight(0xffe7c4, 14, 6, 0.55, 0.8); top.position.set(0, 3.8, 0.6); top.target.position.set(0, 0.9, 0);
+scene.add(top, top.target);
+
+// floor: dark glossy + soft reflection
+const mirror = new Reflector(new THREE.CircleGeometry(12, 64), { textureWidth: 1024, textureHeight: 1024, color: 0x777777 });
+mirror.rotation.x = -Math.PI / 2; mirror.position.y = -0.001; scene.add(mirror);
+const floor = new THREE.Mesh(new THREE.CircleGeometry(12, 64),
+  new THREE.MeshStandardMaterial({ color: 0x141312, roughness: 0.55, metalness: 0, transparent: true, opacity: 0.86 }));
+floor.rotation.x = -Math.PI / 2; floor.receiveShadow = true; scene.add(floor);
+// soft back glow
+const glowTex = (() => { const c = document.createElement('canvas'); c.width = c.height = 256; const g = c.getContext('2d');
+  const gr = g.createRadialGradient(128,128,0,128,128,128); gr.addColorStop(0,'rgba(120,90,40,0.55)'); gr.addColorStop(1,'rgba(0,0,0,0)');
+  g.fillStyle = gr; g.fillRect(0,0,256,256); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t; })();
+const halo = new THREE.Mesh(new THREE.PlaneGeometry(7, 5), new THREE.MeshBasicMaterial({ map: glowTex, transparent: true, depthWrite: false }));
+halo.position.set(0, 1.1, -3.2); scene.add(halo);
+
+// post
+const composer = new EffectComposer(renderer);
+composer.addPass(new RenderPass(scene, camera));
+const bloom = new UnrealBloomPass(new THREE.Vector2(innerWidth, innerHeight), 0.5, 0.45, 0.88);
+composer.addPass(bloom);
+composer.addPass(new OutputPass());
+
+// human scale proxy (simple, neutral)
+const human = new THREE.Group();
+const hm = new THREE.MeshStandardMaterial({ color: 0x3a3a3a, roughness: 0.8 });
+const body = new THREE.Mesh(new THREE.CapsuleGeometry(0.17, 1.1, 8, 16), hm); body.position.y = 0.72;
+const head = new THREE.Mesh(new THREE.SphereGeometry(0.11, 24, 16), hm); head.position.y = 1.59;
+human.add(body, head); human.position.set(0.55, 0.05, 0.45); human.visible = false;
+human.traverse(o => { o.castShadow = true; }); scene.add(human);
+
+const VIEWS = {
+  hero:      { p: [2.3, 1.3, 3.0],    t: [0, 0.6, 0],       img: 'perspektif' },
+  front:     { p: [0, 0.7, 4.2],      t: [0, 0.66, 0],        img: 'depan' },
+  back:      { p: [0, 0.7, -4.2],     t: [0, 0.66, 0],        img: 'belakang' },
+  side_r:    { p: [3.8, 0.7, 0.01],   t: [0, 0.66, 0],        img: 'samping_kanan' },
+  side_l:    { p: [-3.8, 0.7, 0.01],  t: [0, 0.66, 0],        img: 'samping_kiri' },
+  hero_back: { p: [-2.4, 1.25, -2.9], t: [0, 0.6, 0],       img: 'perspektif_belakang' },
+  end:       { p: [2.3, 1.05, 1.2],   t: [0.62, 0.55, 0],     img: 'closeup_ujung_samping' },
+  tester:    { p: [0.3, 1.26, 0.85],  t: [0, 0.97, 0.12],    img: 'closeup_tester' },
+  info:      { p: [0.16, 1.12, 0.5],  t: [0.12, 0.94, 0.12], img: 'closeup_kartu_info' },
+  logo:      { p: [0.45, 1.36, 1.15], t: [0, 1.2, 0],       img: 'closeup_logo' },
+  floor:     { p: [1.2, 0.36, 1.0],   t: [0.35, 0.16, 0.18], img: 'closeup_flooring_marmer' },
+  panel:     { p: [0, 1.05, 1.4],     t: [0, 1.02, 0],       img: 'closeup_panel_branding' },
+  p_orion:   { p: [-0.74, 0.88, 1.21],  t: [-0.5755, 0.7, 0.138],  img: 'poster_orion' },
+  p_venus:   { p: [0.74, 0.88, 1.21],   t: [0.5755, 0.7, 0.138],   img: 'poster_venus' },
+  p_obscura: { p: [-0.74, 0.88, -1.21], t: [-0.5755, 0.7, -0.138], img: 'poster_obscura' },
+  p_capella: { p: [0.74, 0.88, -1.21],  t: [0.5755, 0.7, -0.138],  img: 'poster_capella' },
+};
+const DETAIL = {
+  hero: ['3/4 Depan', 'Rak berdiri di atas flooring marmer. Dinding hitam berfluting kini bermotif marmer hitam urat emas. Rak utama 4 susun di tengah, ujung prisma kiri-kanan dengan poster dan 2 rak samping di tiap muka miring.',
+    ['Tinggi total 129,8 cm (maks 130) termasuk flooring 5 cm', 'Flooring 175 × 120 × 5 cm, marmer hitam urat emas', 'Header arch gold + logo DD + DOMINION']],
+  front: ['Tampak depan', 'Badan rak di tengah, ujung prisma di kiri dan kanan. Muka miring depan memuat poster Orion (kiri) dan Venus (kanan).',
+    ['Badan 80 cm, rak 72 cm = 8 box × 9 cm', 'Rak di 18 / 36 / 54 / 72 cm (jarak 18 cm)', 'Storage 13 cm (2 pintu), flooring 5 cm', 'Atas rak 90 cm, total 129,8 cm']],
+  back: ['Tampak belakang', 'Identik dengan depan. Urutan box dibalik agar dari belakang tetap terbaca Orion → Obscura.',
+    ['Dari belakang: poster Capella (kiri) dan Obscura (kanan)', 'Pintu storage juga di sisi belakang', 'Tester + kartu info di kedua sisi']],
+  side_r: ['Samping kanan', 'Ujung prisma dilihat dari samping: muka datar di tengah, dua muka miring ke depan dan ke belakang.',
+    ['Muka datar 14 cm, muka miring 37,6 cm', 'Kedalaman ujung 41,2 cm (badan 30 cm)', 'Rak samping menjorok 6,4 cm → total 53 cm', 'Tinggi ujung 97 cm + tutup gold miring (102 / 98,5)']],
+  side_l: ['Samping kiri', 'Sama dengan samping kanan (simetris).',
+    ['Muka miring depan: Orion · belakang: Obscura', 'Muka datar 14 cm berfluting + list gold', 'Flooring 120 cm depan–belakang']],
+  hero_back: ['3/4 Belakang', 'Sisi belakang sama lengkapnya dengan depan: rak utama, tester, poster, dan rak samping.',
+    ['Poster Capella & Obscura 30 × 41,8 cm', '2 rak samping × 4 box di tiap muka', 'LED bibir rak + LED bawah ujung']],
+  end: ['Ujung samping (muka miring)', 'Tiap muka miring berisi poster lightbox di atas dan 2 rak samping berisi 4 box varian.',
+    ['Poster lightbox 30 × 41,8 cm, bawah di 50,5 cm', 'Rak samping 37 × 6,4 cm di 18 & 36 cm', 'Isi: Orion · Venus · Capella · Obscura', 'Fence akrilik 4 cm + list gold + LED']],
+  tester: ['Tester', '4 botol tester asli di atas podium akrilik yang ditinggikan, jadi botol tidak tertutup blok info produk di depannya.',
+    ['Tray gold 90–92,5 cm', 'Podium akrilik 5,6 × 5,6 × 5 cm (+ plat gold 1,5 mm)', 'Dasar botol 97,7 cm, puncak botol 107,6 cm', 'Blok info 12 × 6,2 cm, tinggi 1 → 4,8 cm']],
+  info: ['Kartu info tester', 'Blok akrilik miring dengan kartu karakter & notes aroma, warna mengikuti varian.',
+    ['Orion jingga · Venus pink · Capella silver · Obscura hitam', 'Isi kartu masih dummy (perlu notes resmi)']],
+  logo: ['Header & logo', 'Pilaster gold berfluting dan lengkung gold di atas tester. Di puncak: logo lockup icon DD + tulisan DOMINION jadi satu, gold di atas plat hitam, terbaca dari depan dan belakang.',
+    ['Lockup 23,4 × 12 cm (icon 7,3 × 7,9 + wordmark 22 × 2,4)', 'Puncak lengkung 116,2 cm', 'Total tinggi 129,8 cm']],
+  floor: ['Flooring marmer', 'Top flooring finishing marmer hitam dengan urat emas (tipe Nero Portoro), list gold keliling dan LED di bawah.',
+    ['175 × 120 × 5 cm', 'Inlay garis gold penanda area rak', 'Pijakan ±10 cm kiri-kanan, ±33 cm depan-belakang']],
+  panel: ['Panel poster header', 'Area di belakang botol tester, depan & belakang. Poster lightbox yang bisa diganti seperti poster samping, lewat menu "Panel header" di bawah. Default: marmer polos tanpa tulisan.',
+    ['Ukuran: 53,6 × 24,8 cm (tengah), sisi 19 cm', 'Atas melengkung: radius 64,3 cm', 'Bawah 2,5 cm tertutup tray tester', 'Zona aman: 18,5–23 cm dari bawah panel, lebar ±46 cm', 'Garis emas 1,2 cm dari tepi']],
+  p_orion: ['Poster Orion — "The Leader"', 'Muka miring depan-kiri. Poster lightbox menyala dari belakang, visual sesuai desain final.',
+    ['Visual 30 × 41,8 cm, frame 32,2 × 44 × 1,4 cm', 'Bawah poster 50,5 cm dari lantai', 'Bisa diganti lewat menu poster di bawah']],
+  p_venus: ['Poster Venus — "The Muse"', 'Muka miring depan-kanan, poster lightbox.',
+    ['Visual 30 × 41,8 cm, frame 32,2 × 44 × 1,4 cm', 'Bawah poster 50,5 cm dari lantai', 'Bisa diganti lewat menu poster di bawah']],
+  p_obscura: ['Poster Obscura — "The Enigma"', 'Muka miring belakang-kiri (dilihat dari depan), poster lightbox.',
+    ['Visual 30 × 41,8 cm, frame 32,2 × 44 × 1,4 cm', 'Bawah poster 50,5 cm dari lantai', 'Bisa diganti lewat menu poster di bawah']],
+  p_capella: ['Poster Capella', 'Muka miring belakang-kanan. Desain final Capella belum ada, masih placeholder.',
+    ['Visual 30 × 41,8 cm, frame 32,2 × 44 × 1,4 cm', 'Ganti lewat menu "Capella" di bawah setelah desainnya siap']],
+};
+let cur = 'hero';
+function showDetail(name) {
+  const d = DETAIL[name], el = document.getElementById('detail');
+  el.querySelector('h3').textContent = d[0]; el.querySelector('p').textContent = d[1];
+  el.querySelector('ul').innerHTML = d[2].map(x => '<li>' + x + '</li>').join('');
+}
+function showPhoto(name) { document.getElementById('photoImg').src = 'renders/' + VIEWS[name].img + '.jpg'; }
+const spinB = document.getElementById('spin');
+let tween = null;
+function go(name, instant = false) {
+  const v = VIEWS[name];
+  const from = { p: camera.position.clone(), t: controls.target.clone() };
+  const to = { p: new THREE.Vector3(...v.p), t: new THREE.Vector3(...v.t) };
+  if (instant) { camera.position.copy(to.p); controls.target.copy(to.t); controls.update(); return; }
+  tween = { from, to, t0: performance.now(), dur: 1100 };
+}
+document.querySelectorAll('#views button').forEach(b => b.onclick = () => {
+  document.querySelectorAll('#views button').forEach(x => x.classList.toggle('on', x === b));
+  cur = b.dataset.v; showDetail(cur); showPhoto(cur); controls.autoRotate = false; spinB.classList.remove('on'); go(cur);
+});
+showDetail(cur); showPhoto(cur);
+const m3d = document.getElementById('m3d'), mfoto = document.getElementById('mfoto');
+function setMode(foto) { document.body.classList.toggle('foto', foto); m3d.classList.toggle('on', !foto); mfoto.classList.toggle('on', foto); }
+m3d.onclick = () => setMode(false); mfoto.onclick = () => setMode(true);
+spinB.onclick = () => { controls.autoRotate = !controls.autoRotate; controls.autoRotateSpeed = 0.8; spinB.classList.toggle('on', controls.autoRotate); };
+const glowB = document.getElementById('glow');
+glowB.onclick = () => { bloom.enabled = !bloom.enabled; glowB.classList.toggle('on', bloom.enabled); };
+const humanB = document.getElementById('human');
+humanB.onclick = () => { human.visible = !human.visible; humanB.classList.toggle('on', human.visible); };
+
+const posters = {};
+const glbBuf = Uint8Array.from(atob(window.DOM_GLB_B64), c => c.charCodeAt(0)).buffer;
+new GLTFLoader().parse(glbBuf, '', gltf => {
+  const root = gltf.scene;
+  root.traverse(o => {
+    if (!o.isMesh) return;
+    o.castShadow = true; o.receiveShadow = true;
+    const m = o.material;
+    if (m.transmission > 0) { m.thickness = 0.01; m.envMapIntensity = 1.2; o.castShadow = false; }
+    if (m.metalness > 0.9) m.envMapIntensity = 1.35;
+    if (/poster|galaxy|led|star/i.test(m.name)) o.castShadow = false;
+    if (o.name.includes('DOM_POSTER_A') || o.parent?.name?.includes('DOM_POSTER_A')) posters.A = o;
+    if (o.name.includes('DOM_POSTER_B') || o.parent?.name?.includes('DOM_POSTER_B')) posters.B = o;
+  });
+  scene.add(root);
+  go('hero', true);
+  const l = document.getElementById('load'); l.style.opacity = 0; setTimeout(() => l.remove(), 700);
+}, err => { document.getElementById('load').textContent = 'GAGAL MEMUAT MODEL'; console.error(err); });
+
+// poster swap: replace the side-poster texture of one variant (all faces using it)
+document.querySelectorAll('input[type=file]').forEach(inp => inp.onchange = () => {
+  const f = inp.files[0], key = inp.dataset.p; if (!f) return;
+  const isPanel = key.startsWith('header_');
+  const matName = isPanel ? 'DOM_header_panel_' + key.slice(7) : 'DOM_side_poster_' + key;
+  const mats = []; scene.traverse(o => { if (o.isMesh && o.material && o.material.name === matName && !mats.includes(o.material)) mats.push(o.material); });
+  if (!mats.length) return;
+  const img = new Image();
+  img.onload = () => {
+    const W = isPanel ? 1608 : 840, H = isPanel ? 744 : 1170, c = document.createElement('canvas'); c.width = W; c.height = H;
+    const g = c.getContext('2d'); g.fillStyle = '#0e0e0e'; g.fillRect(0, 0, W, H);
+    const s = Math.max(W / img.width, H / img.height);
+    g.drawImage(img, (W - img.width * s) / 2, (H - img.height * s) / 2, img.width * s, img.height * s);
+    const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace; tex.flipY = false;
+    mats.forEach(m => { m.map = tex; m.emissiveMap = tex; m.emissive.set(0xffffff); m.emissiveIntensity = 1; m.needsUpdate = true; });
+  };
+  img.src = URL.createObjectURL(f);
+});
+
+// HD render
+let lastBlob = null, lastName = 'dominion_prism_render.png';
+document.getElementById('hd').onclick = async () => {
+  if (document.body.classList.contains('foto')) {
+    const b = await (await fetch('renders/' + VIEWS[cur].img + '.jpg')).blob();
+    lastBlob = b; lastName = 'dominion_prism_' + VIEWS[cur].img + '.jpg';
+    document.getElementById('shot').src = URL.createObjectURL(b);
+    document.getElementById('modal').style.display = 'grid';
+    document.getElementById('msg').textContent = 'Foto render · ' + DETAIL[cur][0];
+    return;
+  }
+  lastName = 'dominion_prism_render.png';
+  const W = 3200, H = Math.round(W * 1.25);
+  const prevSize = new THREE.Vector2(); renderer.getSize(prevSize); const prevPR = renderer.getPixelRatio();
+  const prevAspect = camera.aspect;
+  renderer.setPixelRatio(1); renderer.setSize(W, H, false); composer.setSize(W, H);
+  camera.aspect = W / H; camera.updateProjectionMatrix();
+  composer.render();
+  canvas.toBlob(b => {
+    lastBlob = b;
+    document.getElementById('shot').src = URL.createObjectURL(b);
+    document.getElementById('modal').style.display = 'grid';
+    document.getElementById('msg').textContent = 'Render 3200 × 4000 px';
+    renderer.setPixelRatio(prevPR); renderer.setSize(prevSize.x, prevSize.y, false); composer.setSize(prevSize.x, prevSize.y);
+    camera.aspect = prevAspect; camera.updateProjectionMatrix();
+  }, 'image/png');
+};
+document.getElementById('close').onclick = () => document.getElementById('modal').style.display = 'none';
+const dlP = (async () => { try { return window.claude ? await window.claude.use('downloads') : null; } catch { return null; } })();
+document.getElementById('save').onclick = async () => {
+  const msg = document.getElementById('msg');
+  const dl = await dlP;
+  if (!lastBlob) return;
+  if (!dl) { const a = document.createElement('a'); a.href = URL.createObjectURL(lastBlob); a.download = lastName; document.body.appendChild(a); a.click(); a.remove(); msg.textContent = 'Tersimpan.'; return; }
+  try { await dl.save({ filename: lastName, data: lastBlob }); msg.textContent = 'Tersimpan.'; }
+  catch (e) { msg.textContent = e?.code === 'declined' ? 'Dibatalkan.' : 'Gagal menyimpan — klik kanan gambar → Save image.'; }
+};
+
+addEventListener('resize', () => {
+  camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix();
+  renderer.setSize(innerWidth, innerHeight); composer.setSize(innerWidth, innerHeight);
+});
+
+const ease = t => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+renderer.setAnimationLoop(() => {
+  if (tween) {
+    const k = Math.min(1, (performance.now() - tween.t0) / tween.dur), e = ease(k);
+    camera.position.lerpVectors(tween.from.p, tween.to.p, e);
+    controls.target.lerpVectors(tween.from.t, tween.to.t, e);
+    if (k >= 1) tween = null;
+  }
+  controls.update();
+  composer.render();
+});
+</script>
+</body>
+</html>
