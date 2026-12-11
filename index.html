@@ -147,7 +147,7 @@
   <div id="msg"></div>
 </div></div>
 
-<script src="model.js"></script>
+<script src="model.js?v=20261211b"></script>
 <script type="module">
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
@@ -279,7 +279,7 @@ function showDetail(name) {
   el.querySelector('h3').textContent = d[0]; el.querySelector('p').textContent = d[1];
   el.querySelector('ul').innerHTML = d[2].map(x => '<li>' + x + '</li>').join('');
 }
-function showPhoto(name) { document.getElementById('photoImg').src = 'renders/' + VIEWS[name].img + '.jpg'; }
+function showPhoto(name) { document.getElementById('photoImg').src = 'renders/' + VIEWS[name].img + '.jpg?v=20261211b'; }
 const spinB = document.getElementById('spin');
 let tween = null;
 function go(name, instant = false) {
@@ -345,7 +345,7 @@ document.querySelectorAll('input[type=file]').forEach(inp => inp.onchange = () =
 let lastBlob = null, lastName = 'dominion_prism_render.png';
 document.getElementById('hd').onclick = async () => {
   if (document.body.classList.contains('foto')) {
-    const b = await (await fetch('renders/' + VIEWS[cur].img + '.jpg')).blob();
+    const b = await (await fetch('renders/' + VIEWS[cur].img + '.jpg?v=20261211b')).blob();
     lastBlob = b; lastName = 'dominion_prism_' + VIEWS[cur].img + '.jpg';
     document.getElementById('shot').src = URL.createObjectURL(b);
     document.getElementById('modal').style.display = 'grid';
